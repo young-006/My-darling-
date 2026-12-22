@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>For Mama ❤️</title>
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Lora&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px 16px;
+  font-family: Lora, Georgia, serif; text-align: center; color: #4a0d24;
+  background: radial-gradient(ellipse at 50% 0, #4b2250 0, transparent 60%), radial-gradient(ellipse at 100% 100%, #5a1a35 0, transparent 55%), #0f0a1f; background-attachment: fixed; }
+main { width: 100%; max-width: 420px; }
+h1 { font: 700 2.4rem 'Dancing Script', cursive; margin: 0 0 16px; }
+.card { background: #fff5f6; border-radius: 6px; padding: 24px 18px; border: 1px solid #c9a45c; outline: 1px solid #c9a45c; outline-offset: -8px; box-shadow: 0 20px 50px #0006; }
+.photo { position: relative; aspect-ratio: 4/5; background: #f3d5dc; }
+.photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1s; }
+.photo img.on { opacity: 1; }
+#message { white-space: pre-line; }
+p { line-height: 1.7; font-size: 1.1rem; }
+.sign { font: 700 1.7rem 'Dancing Script', cursive; }
+button { font: inherit; font-size: 1.1rem; padding: 14px 28px; border: 0; border-radius: 40px;
+  background: linear-gradient(#ecd08f, #c9a45c); color: #2a1025; cursor: pointer; }
+#cover h1 { color: #fff5f6; }
+video { width: 100%; margin-top: 16px; border-radius: 4px; }
+[hidden] { display: none !important; }
+.heart { position: fixed; top: -30px; pointer-events: none; animation: fall 6s linear forwards; }
+@keyframes fall { to { transform: translateY(110vh) rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .heart { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <section id="cover">
+    <h1>Mama, this is for you</h1>
+    <button id="open">Open it 💌</button>
+  </section>
+
+  <section id="letter" class="card" hidden>
+    <h1 id="title"></h1>
+    <div class="photo" id="photos"></div>
+    <p id="message"></p>
+    <!-- VIDEO: upload a file named video.mp4 next to index.html -->
+    <video id="video" src="video.mp4" controls playsinline preload="metadata"></video>
+    <video id="video1" src="video1.mp4" controls playsinline preload="metadata"></video>
+    <p class="sign" id="sign"></p>
+  </section>
+</main>
+<audio id="song" src="song.mp3" loop></audio>
+
+<script>
+// ===== EDIT ONLY THIS PART =====
+const title   = "For Mama ❤️";
+const message = `Hey Mama 🥰 I hope you know how strong you are. 💪🏾 I've watched your business grow this year, little by little, and my heart is so proud of you. 🌱✨
+
+You are the sweetest and the meanest person I know, and that's why I love you. 😂❤️ I'm glad we started talking. You have been the best thing to happen to me this year. 🫶🏾
+
+You bring me so much joy. 😊 I may not always act like it, but I care about you deeply, and I'm damn serious about how much you mean to me. 💯
+
+God bless the amazing woman you have become and are still becoming. Please don't let things that happened in your past define your future, and don't let things get you down. 🙏🏾🌸
+
+I may not be enough, but you have a big place in my heart, and I will always do my best to make you happy. You are my love, and I love you. 😘❤️`;
+const sign    = "Always in your corner";
+const photos  = ["photo1.jpg", "photo2.jpg", "photo3.jpg", "photo4.jpg", "photo5.jpg", "photo6.jpg"];
+// ===============================
+
+const $ = id => document.getElementById(id);
+$("title").textContent = title;
+$("message").textContent = message;
+$("sign").textContent = sign;
+
+const imgs = photos.map(src => {
+  const img = new Image();
+  img.src = src;
+  img.alt = "Us";
+  img.onerror = () => { img.remove(); imgs.splice(imgs.indexOf(img), 1); imgs[0]?.classList.add("on"); };
+  $("photos").appendChild(img);
+  return img;
+});
+imgs[0]?.classList.add("on");
+
+let i = 0;
+setInterval(() => {
+  if (imgs.length < 2) return;
+  imgs.forEach(x => x.classList.remove("on"));
+  i = (i + 1) % imgs.length;
+  imgs[i].classList.add("on");
+}, 3500);
+
+// hide the video box if there is no video, and pause music while it plays
+const videos = [$("video"), $("video1")];
+videos.forEach(v => {
+  v.onerror = () => v.hidden = true;
+  v.onplay = () => { $("song").pause(); videos.forEach(o => o !== v && o.pause()); };
+  v.onpause = v.onended = () => { if (videos.every(o => o.paused || o.ended)) $("song").play().catch(() => {}); };
+});
+
+$("open").onclick = () => {
+  $("cover").hidden = true;
+  $("letter").hidden = false;
+  $("song").play().catch(() => {});   // silent if there is no song.mp3
+  setInterval(() => {
+    const h = document.createElement("span");
+    h.className = "heart";
+    h.textContent = Math.random() < 0.5 ? "❤️" : "✨";
+    h.style.left = Math.random() * 95 + "vw";
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 6000);
+  }, 600);
+};
+</script>
+</body>
+</html>
